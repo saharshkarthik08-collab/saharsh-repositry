@@ -1,0 +1,78 @@
+import pygame
+import random
+import sys
+
+# Initialize pygame
+pygame.init()
+
+# Screen setup
+WIDTH, HEIGHT = 400, 400
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("15-Puzzle Game")
+
+# Colors
+WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
+GRAY  = (200, 200, 200)
+
+# Font
+font = pygame.font.SysFont("Arial", 36)
+
+# Puzzle setup (4x4 grid)
+size = 4
+tile_size = WIDTH // size
+
+# Generate tiles 1–15 and one empty space
+tiles = list(range(1, size*size))
+tiles.append(0)  # 0 represents empty space
+random.shuffle(tiles)
+
+def draw_board():
+    """Draw the puzzle board."""
+    screen.fill(WHITE)
+    for row in range(size):
+        for col in range(size):
+            value = tiles[row*size + col]
+            x, y = col*tile_size, row*tile_size
+            if value != 0:
+                pygame.draw.rect(screen, GRAY, (x, y, tile_size, tile_size))
+                text = font.render(str(value), True, BLACK)
+                text_rect = text.get_rect(center=(x+tile_size//2, y+tile_size//2))
+                screen.blit(text, text_rect)
+            pygame.draw.rect(screen, BLACK, (x, y, tile_size, tile_size), 2)
+    pygame.display.flip()
+
+def get_empty_pos():
+    """Find the position of the empty tile."""
+    idx = tiles.index(0)
+    return idx // size, idx % size
+
+def move_tile(row, col):
+    """Move a tile if it's next to the empty space."""
+    empty_row, empty_col = get_empty_pos()
+    if abs(empty_row - row) + abs(empty_col - col) == 1:
+        # Swap clicked tile with empty space
+        tiles[empty_row*size + empty_col], tiles[row*size + col] = tiles[row*size + col], tiles[empty_row*size + empty_col]
+
+def is_solved():
+    """Check if puzzle is solved."""
+    return tiles == list(range(1, size*size)) + [0]
+
+def game_loop():
+    running = True
+    while running:
+        draw_board()
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                mx, my = pygame.mouse.get_pos()
+                row, col = my // tile_size, mx // tile_size
+                move_tile(row, col)
+                if is_solved():
+                    print("🎉 You solved the puzzle!")
+                    running = False
+    pygame.quit()
+    sys.exit()
+
+game_loop()
