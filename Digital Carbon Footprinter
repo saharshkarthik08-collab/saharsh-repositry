@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Carbon Footprint</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 0 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .full { grid-column: span 2; }
+    label { display: block; font-size: 12px; margin-bottom: 4px; }
+    input { width: 100%; padding: 8px; margin-bottom: 12px; }
+    button { width: 100%; padding: 10px; cursor: pointer; margin-bottom: 20px; }
+    .result { display: none; margin-top: 10px; }
+    .result.show { display: block; }
+    .item { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <h1>Digital Carbon <span>Footprint</span></h1>
+  <p>The internet is physical. Estimate the invisible CO2 cost of your daily screen time.</p>
+
+  <div class="grid">
+    <div>
+      <label>Social Media Scrolling (hours)</label>
+      <input type="number" id="social" placeholder="0" min="0">
+    </div>
+    <div>
+      <label>Video Calls (hours)</label>
+      <input type="number" id="calls" placeholder="0" min="0">
+    </div>
+    <div>
+      <label>Gaming (hours)</label>
+      <input type="number" id="gaming" placeholder="0" min="0">
+    </div>
+    <div>
+      <label>Emails with attachments</label>
+      <input type="number" id="emails" placeholder="0" min="0">
+    </div>
+    <div class="full">
+      <label>Cloud Storage (GB)</label>
+      <input type="number" id="storage" placeholder="0" min="0">
+    </div>
+  </div>
+
+  <button onclick="calculate()">Calculate My Footprint</button>
+
+  <div class="result" id="result">
+    <p><strong id="total">0g</strong> CO2e per day</p>
+    <div class="item" id="driving"></div>
+    <div class="item" id="charging"></div>
+    <div class="item" id="trees"></div>
+    <p style="font-size:11px;color:#888;margin-top:12px;">* Estimates based on average global grid emissions.</p>
+  </div>
+
+  <script>
+    // CO2e grams per unit (based on average global data center estimates)
+    const factors = {
+      social: 12,    // per hour of social media (algorithmic feeds, image/video loading)
+      calls: 150,    // per hour of video call
+      gaming: 50,    // per hour
+      emails: 4,     // per email with attachment
+      storage: 0.4   // per GB
+    };
+
+    function getVal(id) {
+      return Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+    }
+
+    function calculate() {
+      const total = Math.round(
+        getVal('social') * factors.social +
+        getVal('calls') * factors.calls +
+        getVal('gaming') * factors.gaming +
+        getVal('emails') * factors.emails +
+        getVal('storage') * factors.storage
+      );
+
+      document.getElementById('total').textContent = total + 'g';
+      document.getElementById('driving').textContent = `Equivalent to driving ${((total / 400)).toFixed(1)} miles`;
+      document.getElementById('charging').textContent = `Enough to charge a phone ${Math.round(total / 8)} times`;
+      document.getElementById('trees').textContent = `Requires ${(total / 100).toFixed(1)} trees to offset today`;
+      document.getElementById('result').classList.add('show');
+    }
+  </script>
+</body>
+</html>
