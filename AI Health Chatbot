@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusHealth Chat</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0f1117;
+      color: #e8eaf0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid #2a2e45;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(22, 24, 34, 0.85);
+      backdrop-filter: blur(12px);
+    }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #00d4aa;
+      box-shadow: 0 0 8px rgba(0, 212, 170, 0.4);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    header h1 { font-size: 16px; font-weight: 700; }
+
+    .tag {
+      font-size: 11px; color: #00d4aa;
+      margin-left: auto;
+      background: rgba(0, 212, 170, 0.1);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chat::-webkit-scrollbar { width: 4px; }
+    .chat::-webkit-scrollbar-thumb { background: #2a2e45; border-radius: 4px; }
+
+    .msg {
+      display: flex;
+      gap: 10px;
+      max-width: 88%;
+      animation: up 0.3s ease;
+    }
+
+    @keyframes up {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.bot { align-self: flex-start; }
+    .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+    .av {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .msg.bot .av { background: linear-gradient(135deg, #00d4aa, #00a885); color: #0f1117; }
+    .msg.user .av { background: #1c1f2e; color: #8b90a8; }
+
+    .bubble {
+      padding: 11px 15px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .msg.bot .bubble { background: #1c1f2e; border: 1px solid #2a2e45; border-top-left-radius: 4px; }
+    .msg.user .bubble { background: linear-gradient(135deg, #00d4aa, #00a885); color: #0f1117; font-weight: 500; border-top-right-radius: 4px; }
+
+    .quicks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .qb {
+      padding: 5px 12px;
+      border-radius: 18px;
+      border: 1px solid #2a2e45;
+      background: #161822;
+      color: #8b90a8;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+
+    .qb:hover { border-color: #00d4aa; color: #00d4aa; }
+
+    .typing { display: none; gap: 10px; max-width: 88%; }
+    .typing.show { display: flex; }
+
+    .dots {
+      display: flex; gap: 4px;
+      padding: 13px 17px;
+      background: #1c1f2e;
+      border: 1px solid #2a2e45;
+      border-radius: 14px;
+      border-top-left-radius: 4px;
+    }
+
+    .dots span {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #8b90a8;
+      animation: bounce 1.2s ease-in-out infinite;
+    }
+
+    .dots span:nth-child(2) { animation-delay: 0.15s; }
+    .dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+    footer {
+      padding: 14px 24px 18px;
+      border-top: 1px solid #2a2e45;
+      background: rgba(22, 24, 34, 0.85);
+      backdrop-filter: blur(12px);
+    }
+
+    .input-wrap {
+      display: flex;
+      gap: 8px;
+      background: #1c1f2e;
+      border: 1px solid #2a2e45;
+      border-radius: 12px;
+      padding: 5px 5px 5px 16px;
+      transition: 0.2s;
+    }
+
+    .input-wrap:focus-within { border-color: #00d4aa; box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.1); }
+
+    input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: #e8eaf0;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    input::placeholder { color: #8b90a8; }
+
+    .send-btn {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #00d4aa, #00a885);
+      color: #0f1117;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .send-btn:hover { transform: scale(1.05); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="dot"></div>
+    <h1>CampusHealth</h1>
+    <span class="tag">Online</span>
+  </header>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="typing" id="typing">
+    <div class="av" style="background:linear-gradient(135deg,#00d4aa,#00a885);color:#0f1117;">H</div>
+    <div class="dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <footer>
+    <div class="input-wrap">
+      <input id="in" type="text" placeholder="Tell me what's going on..." autocomplete="off">
+      <button class="send-btn" onclick="send()">&#x27A4;</button>
+    </div>
+  </footer>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const typing = document.getElementById('typing');
+    const inp = document.getElementById('in');
+
+    const kb = [
+      { keys: ['headache', 'head hurts', 'head pain', 'migraine'],
+        reply: "Oh no, headaches suck. Is it like a dull pressure or more of a throbbing thing? Either way, here's what usually helps: drink a big glass of water (seriously, dehydration is the #1 cause on campus), step away from your screen for 15 min, and try pressing your temples gently. If it's been going on for days though, definitely get it checked out at the health center." },
+      { keys: ['sore throat', 'throat hurts', 'scratchy throat'],
+        reply: "Ugh, sore throats are the worst. Gargle warm salt water — I know it sounds old-school but it actually works really well. Honey in tea is also a lifesaver. If you start seeing white spots back there or run a fever, that could be strep and you'd want to see someone at the health center for antibiotics." },
+      { keys: ['fever', 'chills', 'temperature', 'burning up'],
+        reply: "Okay so a fever basically means your body's fighting something off. Keep track of the number — anything above 103 or lasting more than a couple days, go see a doctor. In the meantime: lots of water, rest as much as you can (skip class if you need to), and tylenol or ibuprofen will bring it down." },
+      { keys: ['anxious', 'anxiety', 'stressed', 'stress', 'overwhelmed', 'panic'],
+        reply: "Hey, first of all — that's completely normal, especially right now. Like, a LOT of students feel this way even if nobody talks about it. Try this: breathe in for 4 seconds, hold for 4, out for 6. Do that a few times. The campus counseling center is also free and confidential — no judgment at all." },
+      { keys: ['stomach', 'stomach pain', 'nausea', 'nauseous', 'throw up', 'vomiting'],
+        reply: "Oh man, sorry you're dealing with that. Stick to super boring food for a bit — toast, crackers, plain rice, bananas. Sip water slowly, don't chug it. Ginger tea or peppermint tea can really help with the nauseous feeling. If you can't keep anything down for more than 24 hours, go get checked out." },
+      { keys: ['cough', 'coughing', 'runny nose', 'sneezing', 'congestion', 'cold'],
+        reply: "Sounds like a classic cold — annoying but not usually serious. Rest is honestly the best thing you can do. Hydrate like crazy, maybe grab some DayQuil from the pharmacy, and honey in tea for the cough. If you also have body aches and a high fever though, might be the flu — hit up the health center within 48 hours." },
+      { keys: ['tired', 'fatigue', 'exhausted', 'no energy', 'burnout'],
+        reply: "Yeah... are you actually sleeping enough? Because most students aren't, and then wonder why they feel like a zombie. Like, 7-9 hours, not 5 with a red bull chaser. If you're sleeping fine and STILL feel wiped, it might be worth getting bloodwork done to check for iron or vitamin D deficiency." },
+      { keys: ['eye', 'eyes', 'eye strain', 'blurred', 'dry eyes'],
+        reply: "Classic screen fatigue. Here's the 20-20-20 rule: every 20 minutes, look at something 20 feet away for 20 seconds. It's weirdly effective. Also turn your brightness down a bit. If your eyes feel dry, grab some artificial tears from the pharmacy — the cheap ones work fine." },
+      { keys: ['back', 'back pain', 'neck pain', 'posture', 'shoulder'],
+        reply: "Yeah, hunching over a laptop for hours will do that. Quick fix: prop your screen up to eye level, sit back in your chair, and get up every hour to stretch. A warm shower and some gentle stretching should help if it's just stiffness. If it's sharp pain though, don't mess around — get it looked at." },
+      { keys: ['depressed', 'depression', 'sad', 'hopeless', 'empty', 'lonely', 'crying'],
+        reply: "I'm really glad you told me. That's not an easy thing to say. What you're feeling is real and valid — and it's treatable. The campus counseling center is free, confidential, and they see this every day. You can also call or text 988 anytime, 24/7. You don't have to figure this out alone." },
+      { keys: ['sleep', "can't sleep", 'insomnia', 'trouble sleeping'],
+        reply: "Sleep issues are so frustrating. Try this tonight: no screens 30 min before bed, make your room as dark and cool as possible, and if your mind won't shut up, try writing down whatever you're thinking about — it gets it out of your head. Avoid caffeine after 2pm. If this has been going on for weeks, the health center can help." }
+    ];
+
+    const fallbacks = [
+      "Hmm, I'm not totally sure what's going on from that. Can you describe it a bit more? Like, where does it bother you and when did it start?",
+      "I don't want to guess wrong on that one. Could you tell me a little more? Things like how long it's been happening would help.",
+      "That's a bit outside what I know well. I'd say if it's bothering you enough to ask, it's worth checking out at the health center. But try describing it differently and I'll take another shot!"
+    ];
+    let fb = 0;
+
+    function add(text, isUser, quicks = null) {
+      const d = document.createElement('div');
+      d.className = `msg ${isUser ? 'user' : 'bot'}`;
+      const letter = isUser ? 'U' : 'H';
+      let qHTML = quicks
+        ? `<div class="quicks">${quicks.map(q => `<button class="qb" onclick="quick('${q}')">${q}</button>`).join('')}</div>`
+        : '';
+      d.innerHTML = `
+        <div class="av">${letter}</div>
+        <div class="bubble">${text}${qHTML}</div>`;
+      chat.appendChild(d);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function reply(text) {
+      typing.classList.add('show');
+      chat.scrollTop = chat.scrollHeight;
+      setTimeout(() => {
+        typing.classList.remove('show');
+        add(text, false);
+      }, 700 + Math.random() * 600);
+    }
+
+    function match(input) {
+      const low = input.toLowerCase();
+      let best = null, bestScore = 0;
+      for (const entry of kb) {
+        let score = 0;
+        for (const k of entry.keys) if (low.includes(k)) score++;
+        if (score > bestScore) { bestScore = score; best = entry; }
+      }
+      return bestScore > 0 ? best : null;
+    }
+
+    function send() {
+      const text = inp.value.trim();
+      if (!text) return;
+      add(text, true);
+      inp.value = '';
+      const hit = match(text);
+      reply(hit ? hit.reply : fallbacks[fb++ % fallbacks.length]);
+    }
+
+    function quick(text) {
+      add(text, true);
+      reply(match(text)?.reply ?? fallbacks[fb++ % fallbacks.length]);
+    }
+
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+
+    add("Hey! I'm here to help you figure out what might be going on health-wise. Just describe how you're feeling in your own words — no need to be formal about it.", false,
+      ['My head hurts', 'I feel super stressed', 'Sore throat', "Can't sleep", 'I just feel sad']);
+  </script>
+</body>
+</html>
