@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StayPut</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Space Mono', monospace; max-width: 500px; margin: 40px auto; padding: 0 20px; }
+    input { width: 100%; padding: 8px; margin-bottom: 10px; }
+    button { width: 100%; padding: 10px; cursor: pointer; margin-bottom: 20px; }
+    .stats { margin-bottom: 10px; font-size: 18px; }
+    #focus { color: #00d4aa; font-weight: bold; }
+    #msg { margin-top: 10px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <h1>StayPut</h1>
+  <p>Enter a task you're avoiding. You have 10 minutes. If you leave this tab, your focus meter drops. If it hits 0%, you lose.</p>
+
+  <input type="text" id="task" placeholder="e.g. Do AP Calc homework">
+  <button onclick="start()">Start the Clock</button>
+
+  <div class="stats">
+    <div>Time left: <span id="timer">10:00</span></div>
+    <div><span id="focus">Focus: 100%</span></div>
+  </div>
+  
+  <div id="msg"></div>
+
+  <script>
+    let timeLeft = 0;
+    let focus = 100;
+    let interval = null;
+    let isRunning = false;
+
+    function start() {
+      const task = document.getElementById('task').value.trim();
+      if (!task) return;
+
+      timeLeft = 600;
+      focus = 100;
+      isRunning = true;
+      document.getElementById('msg').textContent = "";
+      updateUI();
+
+      interval = setInterval(() => {
+        timeLeft--;
+        if (timeLeft <= 0) {
+          endGame(false, `You survived! "${task}" is done. Go take a real break.`);
+        }
+        updateUI();
+      }, 1000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && isRunning) {
+        focus = Math.max(0, focus - 20);
+        
+        if (focus <= 0) {
+          endGame(true, `You lost focus! The task was abandoned. Try again.`);
+        }
+        updateUI();
+      }
+    });
+
+    function endGame(stopTimer, message) {
+      if (stopTimer) clearInterval(interval);
+      isRunning = false;
+      document.getElementById('msg').textContent = message;
+    }
+
+    function updateUI() {
+      const min = Math.floor(timeLeft / 60);
+      const sec = timeLeft % 60;
+      document.getElementById('timer').textContent = `${min}:${sec.toString().padStart(2, '0')}`;
+      
+      const focusEl = document.getElementById('focus');
+      focusEl.textContent = `Focus: ${focus}%`;
+      
+      if (focus <= 40) {
+        focusEl.style.color = "red";
+      } else if (focus <= 70) {
+        focusEl.style.color = "orange";
+      } else {
+        focusEl.style.color = "#00d4aa";
+      }
+    }
+  </script>
+</body>
+</html>
